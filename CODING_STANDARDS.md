@@ -1,0 +1,36 @@
+# Coding standards
+
+Read during review. Mechanical rules live in tooling (Prettier, ESLint incl.
+`friction-log/require-owner-guard`, `tsc`); these are the judgement calls.
+
+## Security
+
+- **Proven identity only.** Authorization decisions rest on what the identity
+  provider proves (verified email, expected provider), never on a value the
+  user merely declared. Example: `checkOwner` requires `emailVerified` before
+  comparing against `ALLOWED_EMAIL`.
+- **Fail closed.** Missing configuration (empty `ALLOWED_EMAIL`, unset secret)
+  denies access instead of opening it.
+- **Guard before work.** The owner guard is the first awaited call of a Server
+  Action or Route Handler, before any read, write or side effect.
+
+## Architecture
+
+- **Thin entry points.** Server Actions, Route Handlers and Server Components
+  call the Friction Log server module (`lib/friction-log`); domain rules,
+  validation and SQL live there, not in `app/`.
+- **Typed domain errors.** The module throws typed domain errors; the UI maps
+  them to French messages. No French strings in `lib/friction-log`.
+
+## Language
+
+- **Glossary terms.** Code, tests and UI copy use the terms in `GLOSSARY.md`
+  and steer clear of the synonyms it lists under _Avoid_.
+- **French UI, English code.** User-facing text is French; identifiers,
+  comments and commit messages are English.
+
+## Tests
+
+- **Through the public interface.** Seam 1 tests call `lib/friction-log`
+  exports against the ephemeral Neon branch: no database mocks, no assertions
+  on SQL shape or internal helpers.

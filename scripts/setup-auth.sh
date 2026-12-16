@@ -200,6 +200,12 @@ finish() {
 
 run_wizard() {
 
+if [[ ! -t 0 ]]; then
+  echo "Ce wizard pose des questions : lance-le dans un terminal interactif" >&2
+  echo "(pas via '!' dans Claude Code) : scripts/setup-auth.sh" >&2
+  exit 1
+fi
+
 # Run from the repo root; values land in .env.local (what Next.js and the
 # Neon CLI read locally). Target branch: NEON_BRANCH from .env.local.
 cd "$(dirname "$0")/.."

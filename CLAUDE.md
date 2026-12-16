@@ -13,3 +13,11 @@ Default canonical labels: needs-triage, needs-info, ready-for-agent, ready-for-h
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Neon
+
+Before Neon CLI work, Neon Auth changes, or schema/session queries, read `docs/agents/neon.md`.
+
+### Review
+
+Reviewers check `CODING_STANDARDS.md`.
