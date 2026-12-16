@@ -1,4 +1,3 @@
-import pg from "pg"
 import { beforeEach, describe, expect, it } from "vitest"
 
 import {
@@ -6,16 +5,9 @@ import {
   EmptyFrictionTextError,
   listFrictions,
 } from "@/lib/friction-log"
+import { resetDatabase } from "@/test/reset-db"
 
-beforeEach(async () => {
-  const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
-  await client.connect()
-  try {
-    await client.query("delete from friction")
-  } finally {
-    await client.end()
-  }
-})
+beforeEach(resetDatabase)
 
 describe("captureFriction", () => {
   it("defaults to Low impact, no Project, open, with an automatic creation time", async () => {

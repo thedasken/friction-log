@@ -34,3 +34,6 @@ Read during review. Mechanical rules live in tooling (Prettier, ESLint incl.
 - **Through the public interface.** Seam 1 tests call `lib/friction-log`
   exports against the ephemeral Neon branch: no database mocks, no assertions
   on SQL shape or internal helpers.
+- **Reset through the helper.** Seam 1 tests reset the database with
+  `resetDatabase()` from `test/reset-db.ts` (add new tables there), not with
+  their own SQL.

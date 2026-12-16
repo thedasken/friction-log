@@ -3,6 +3,8 @@ import path from "node:path"
 
 import pg from "pg"
 
+import { withExplicitSsl } from "./connection-string.ts"
+
 const MIGRATION_FILE = /^\d{4}_[a-z0-9_]+\.sql$/
 
 /**
@@ -17,7 +19,9 @@ export async function migrate(
   const files = (await readdir(dir))
     .filter((f) => MIGRATION_FILE.test(f))
     .sort()
-  const client = new pg.Client({ connectionString })
+  const client = new pg.Client({
+    connectionString: withExplicitSsl(connectionString),
+  })
   await client.connect()
   try {
     // Serialise concurrent runs (e.g. two deploys) on the same database.
