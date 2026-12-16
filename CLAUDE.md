@@ -1,5 +1,9 @@
 @AGENTS.md
 
+## Git
+
+`main` is protected (changes land through a pull request): create a branch before implementing, and commit there.
+
 ## Agent skills
 
 ### Issue tracker
