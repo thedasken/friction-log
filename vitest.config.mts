@@ -1,0 +1,20 @@
+import { existsSync } from "node:fs"
+
+import tsconfigPaths from "vite-tsconfig-paths"
+import { defineConfig } from "vitest/config"
+
+// Neon credentials for the CLI (NEON_API_KEY, NEON_PROJECT_ID) may live here.
+// DATABASE_URL* are overridden per run by test/setup.ts.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local")
+
+export default defineConfig({
+  plugins: [tsconfigPaths()],
+  test: {
+    environment: "node",
+    include: ["**/*.test.ts"],
+    exclude: ["node_modules/**", ".next/**"],
+    globalSetup: ["test/neon-branch.global-setup.ts"],
+    setupFiles: ["test/setup.ts"],
+    hookTimeout: 120_000,
+  },
+})
