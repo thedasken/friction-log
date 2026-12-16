@@ -23,3 +23,11 @@ _Avoid_: Repo, workspace, context
 **Export**:
 A snapshot of Frictions as structured JSON, meant to be handed to an external LLM for analysis.
 _Avoid_: Dump, backup, report
+
+**Owner**:
+The one person Friction Log is for. Every Friction belongs to the Owner; nobody else can get in.
+_Avoid_: User, admin, account holder
+
+**Identity**:
+Someone signed in through GitHub, known by their verified email. Only the Owner's Identity is allowed; any other is refused and signed out.
+_Avoid_: Account, login, user
