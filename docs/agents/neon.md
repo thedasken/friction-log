@@ -7,7 +7,8 @@ make obvious. Check `neon <command> --help` for anything else.
 
 - **Session lifetime is not configurable**: no Console, CLI, API or SDK
   setting (checked 2026-12-16). `cookies.sessionDataTtl` in `createNeonAuth`
-  only sets the cache TTL of the signed `session_data` cookie. Real expiry:
+  only sets the cache TTL of the signed `session_data` cookie. Measured on
+  `production` (2026-12-16): sessions expire 7 days after creation. Real expiry:
   `select "createdAt", "expiresAt" from neon_auth.session`.
 - **New branches start with email/password on and a shared Google provider.**
   This app wants GitHub only: `scripts/setup-auth.sh` fixes a branch.
