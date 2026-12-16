@@ -39,7 +39,8 @@ export function FrictionFeed({ frictions }: { frictions: FeedFriction[] }) {
   if (frictions.length === 0) {
     return (
       <p className="px-4 py-16 text-center text-muted-foreground">
-        Aucune friction pour l’instant. Note la première ci-dessous.
+        Aucune friction pour l’instant. Note la première avec le champ de
+        saisie.
       </p>
     )
   }
