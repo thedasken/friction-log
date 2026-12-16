@@ -52,7 +52,6 @@ Relevés lors de l'implémentation et de la revue du ticket #4.
 - **Durée de session ~1 an glissante : non atteinte.** Neon Auth géré n'expose aucun réglage de durée de session (ni console, ni CLI, ni SDK ; `cookies.sessionDataTtl` ne règle que le cache du cookie). Durée mesurée le 2026-12-16 (étape 7 du wizard, branche `production`) : **7 jours** (`expiresAt` − `createdAt`), soit la valeur par défaut de Better Auth. Le caractère glissant (renouvellement de `expiresAt` à l'usage) n'est pas encore vérifié. Options : demander à Neon, ou accepter l'écart.
 - **Le matcher de `proxy.ts` protège aussi le manifeste et les icônes PWA.** À ouvrir au ticket #14.
 - **Les comptes refusés restent dans `neon_auth.user`.** Leur session est supprimée, mais pas la ligne utilisateur / compte.
-- **Le harnais de test n'est pas encore exercé sur la base.** Le seul test (allowlist) ne lit pas la base ; le premier vrai test Seam 1 arrivera au ticket #5. `migrations/` est vide.
 - **`pnpm db:migrate` n'est branché sur aucun build ni déploiement.** À décider au ticket #15 (Vercel).
 - **Déconnexion depuis le header**, pas encore depuis les réglages (story 5, ticket #12).
 - **`ALLOWED_EMAIL`** doit aussi être défini dans Vercel (ticket #15), et l'URL de production ajoutée aux domaines de confiance Neon Auth (`neon neon-auth domain add`).
