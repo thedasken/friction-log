@@ -39,3 +39,7 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 .neon
+
+# playwright
+/test-results/
+/playwright-report/

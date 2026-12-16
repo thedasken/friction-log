@@ -33,3 +33,13 @@ jobs:
         if: env.NEON_API_KEY != ''
       - run: pnpm test
         if: env.NEON_API_KEY != ''
+      - run: pnpm exec playwright install --with-deps chromium
+        if: env.NEON_API_KEY != ''
+      # The forged test session is signed and verified locally, so a throwaway
+      # secret and a placeholder auth URL are enough (no call to Neon Auth).
+      - run: |
+          export NEON_AUTH_COOKIE_SECRET="$(openssl rand -base64 32)"
+          pnpm e2e
+        if: env.NEON_API_KEY != ''
+        env:
+          NEON_AUTH_BASE_URL: https://auth.invalid/e2e
