@@ -4,6 +4,8 @@
 
 `main` is protected (changes land through a pull request): create a branch before implementing, and commit there.
 
+`next dev` rewrites `AGENTS.md`. Restore it (`git checkout AGENTS.md`) before staging, unless the change is the point of the commit.
+
 ## Agent skills
 
 ### Issue tracker

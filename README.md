@@ -37,7 +37,7 @@ Un hook pre-commit (`simple-git-hooks` + `lint-staged`) formate et lint les fich
 
 Conventions de revue : [`CODING_STANDARDS.md`](CODING_STANDARDS.md). Pièges Neon : [`docs/agents/neon.md`](docs/agents/neon.md).
 
-Avant le premier `pnpm e2e` : `pnpm exec playwright install chromium`. Le test se connecte en forgeant le cookie `session_data` signé avec `NEON_AUTH_COOKIE_SECRET` (`e2e/session.ts`), et le serveur de test n'accepte que `owner@e2e.friction-log.test` comme `ALLOWED_EMAIL`. Il ne tourne pas si un `next dev` est déjà actif dans le dépôt.
+Avant le premier `pnpm e2e` : `pnpm exec playwright install chromium`. Le test se connecte en forgeant le cookie `session_data` signé avec `NEON_AUTH_COOKIE_SECRET` (`e2e/session.ts`), et le serveur de test n'accepte que `owner@e2e.friction-log.test` comme `ALLOWED_EMAIL`. Il ne tourne pas si un `next dev` est déjà actif dans le dépôt. En local, `pnpm e2e` lit `NEON_AUTH_BASE_URL` et `NEON_AUTH_COOKIE_SECRET` dans `.env.local` ; en CI, le workflow génère un secret jetable et une URL factice (aucun secret ni variable GitHub à ajouter pour les E2E).
 
 `pnpm test` et `pnpm e2e` utilisent le CLI `neon` : être connecté (`neon auth`) ou définir `NEON_API_KEY` et `NEON_PROJECT_ID`.
 
