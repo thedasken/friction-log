@@ -37,3 +37,11 @@ Read during review. Mechanical rules live in tooling (Prettier, ESLint incl.
 - **Reset through the helper.** Seam 1 tests reset the database with
   `resetDatabase()` from `test/reset-db.ts` (add new tables there), not with
   their own SQL.
+- **Seam 2 signs in through `e2e/session.ts`.** Playwright specs authenticate
+  with the forged owner session, never through a bypass added to `app/` or
+  `lib/`.
+- **Seam 2 isolates its data.** Each run has its own Neon branch; a spec adds
+  its own isolation (unique text, a reset) as soon as it can collide with
+  another spec's data.
+- **Seam 2 asserts on persisted state.** Reload before asserting what a
+  capture produced, so the check reads the database and not client state.
