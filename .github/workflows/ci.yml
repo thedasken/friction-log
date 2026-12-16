@@ -33,3 +33,10 @@ jobs:
         if: env.NEON_API_KEY != ''
       - run: pnpm test
         if: env.NEON_API_KEY != ''
+      - run: pnpm exec playwright install --with-deps chromium
+        if: env.NEON_API_KEY != ''
+      - run: pnpm e2e
+        if: env.NEON_API_KEY != ''
+        env:
+          NEON_AUTH_BASE_URL: ${{ vars.NEON_AUTH_BASE_URL }}
+          NEON_AUTH_COOKIE_SECRET: ${{ secrets.NEON_AUTH_COOKIE_SECRET }}

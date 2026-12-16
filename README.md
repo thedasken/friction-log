@@ -23,20 +23,23 @@ Stack : Next.js 16 (App Router), shadcn/ui sur Base UI, Tailwind 4, Neon Postgre
 
 ## Scripts
 
-| Commande            | Rôle                                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `pnpm dev`          | Serveur de développement                                                                             |
-| `pnpm test`         | Tests Vitest (Seam 1) sur une branche Neon éphémère, créée, migrée puis supprimée (expire après 1 h) |
-| `pnpm db:migrate`   | Applique les migrations en attente (`migrations/NNNN_nom.sql`, une transaction par fichier)          |
-| `pnpm typecheck`    | Vérification TypeScript                                                                              |
-| `pnpm lint`         | ESLint                                                                                               |
-| `pnpm format:check` | Vérifie le formatage Prettier (`pnpm format` le corrige)                                             |
+| Commande            | Rôle                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`          | Serveur de développement                                                                                                           |
+| `pnpm test`         | Tests Vitest (Seam 1) sur une branche Neon éphémère, créée, migrée puis supprimée (expire après 1 h)                               |
+| `pnpm e2e`          | Tests Playwright (Seam 2) : branche Neon éphémère + serveur `next dev` sur le port 3100, session propriétaire forgée (sans GitHub) |
+| `pnpm db:migrate`   | Applique les migrations en attente (`migrations/NNNN_nom.sql`, une transaction par fichier)                                        |
+| `pnpm typecheck`    | Vérification TypeScript                                                                                                            |
+| `pnpm lint`         | ESLint                                                                                                                             |
+| `pnpm format:check` | Vérifie le formatage Prettier (`pnpm format` le corrige)                                                                           |
 
 Un hook pre-commit (`simple-git-hooks` + `lint-staged`) formate et lint les fichiers indexés. La CI (`.github/workflows/ci.yml`) lance typecheck, lint, format:check et tests ; les tests y demandent le secret `NEON_API_KEY` et la variable `NEON_PROJECT_ID`.
 
 Conventions de revue : [`CODING_STANDARDS.md`](CODING_STANDARDS.md). Pièges Neon : [`docs/agents/neon.md`](docs/agents/neon.md).
 
-`pnpm test` utilise le CLI `neon` : être connecté (`neon auth`) ou définir `NEON_API_KEY` et `NEON_PROJECT_ID`.
+Avant le premier `pnpm e2e` : `pnpm exec playwright install chromium`. Le test se connecte en forgeant le cookie `session_data` signé avec `NEON_AUTH_COOKIE_SECRET` (`e2e/session.ts`), et le serveur de test n'accepte que `owner@e2e.friction-log.test` comme `ALLOWED_EMAIL`. Il ne tourne pas si un `next dev` est déjà actif dans le dépôt.
+
+`pnpm test` et `pnpm e2e` utilisent le CLI `neon` : être connecté (`neon auth`) ou définir `NEON_API_KEY` et `NEON_PROJECT_ID`.
 
 ## Authentification
 
