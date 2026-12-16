@@ -1,9 +1,13 @@
-import { Button } from "@/components/ui/button"
 import { signOut } from "@/app/actions/auth"
+import { CaptureComposer } from "@/app/capture-composer"
+import { FrictionFeed } from "@/app/friction-feed"
+import { Button } from "@/components/ui/button"
 import { requireOwner } from "@/lib/auth/owner"
+import { listFrictions } from "@/lib/friction-log"
 
 export default async function HomePage() {
   await requireOwner()
+  const frictions = await listFrictions()
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -15,7 +19,16 @@ export default async function HomePage() {
           </Button>
         </form>
       </header>
-      <main className="flex-1" />
+      <main className="flex flex-1 flex-col pb-40 md:pb-0">
+        <FrictionFeed
+          frictions={frictions.map((f) => ({
+            id: f.id,
+            text: f.text,
+            createdAt: f.createdAt.toISOString(),
+          }))}
+        />
+        <CaptureComposer />
+      </main>
     </div>
   )
 }

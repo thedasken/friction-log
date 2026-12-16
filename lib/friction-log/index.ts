@@ -16,3 +16,7 @@ export function isAllowedIdentity(email: string | null | undefined): boolean {
   const allowed = normalizeEmail(process.env.ALLOWED_EMAIL)
   return allowed !== "" && normalizeEmail(email) === allowed
 }
+
+export { EmptyFrictionTextError } from "./errors"
+export { captureFriction, listFrictions } from "./frictions"
+export type { Friction, Impact } from "./frictions"
