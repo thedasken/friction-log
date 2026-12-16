@@ -19,7 +19,9 @@ test("the owner captures a Friction and sees it at the top of the feed", async (
     await expect(page.getByRole("status")).toHaveText("Friction enregistrée")
   }
 
-  const items = page.getByRole("listitem")
+  // Reload so the feed is read back from the database, not from client state.
+  await page.reload()
+  const items = page.getByRole("main").getByRole("listitem")
   await expect(items.first()).toContainText(second)
   await expect(items.nth(1)).toContainText(first)
 })

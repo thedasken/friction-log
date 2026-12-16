@@ -9,6 +9,11 @@ import { createEphemeralBranch } from "../test/neon-branch.ts"
  */
 if (existsSync(".env.local")) process.loadEnvFile(".env.local")
 
+// Ctrl-C also reaches Playwright; stay alive until it exits so the branch
+// is deleted below instead of lingering until it expires.
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => {})
+
 const branch = await createEphemeralBranch("e2e")
 let code = 1
 try {
