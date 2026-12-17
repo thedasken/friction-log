@@ -33,4 +33,9 @@ export {
   reopenFriction,
   resolveFriction,
 } from "./frictions"
-export type { Friction, Impact } from "./frictions"
+export type {
+  Friction,
+  FrictionFilters,
+  FrictionStatus,
+  Impact,
+} from "./frictions"

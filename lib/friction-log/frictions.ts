@@ -55,17 +55,59 @@ export async function captureFriction(input: {
   return toFriction(rows[0])
 }
 
-/** Open Frictions, newest first. */
-export async function listFrictions(): Promise<Friction[]> {
-  const { rows } = await pool().query<FrictionRow>(
-    `select ${COLUMNS} from friction
-     where resolved_at is null
-     order by created_at desc, id desc`
-  )
-  return rows.map(toFriction)
+export type FrictionStatus = "open" | "resolved" | "all"
+
+export type FrictionFilters = {
+  /** A Project id, or "none" for Frictions with no Project. */
+  projectId?: string
+  impact?: Impact
+  /** Defaults to "open". */
+  status?: FrictionStatus
+  /** Case-insensitive substring of the Friction text; blank is ignored. */
+  search?: string
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Frictions matching every given filter, newest first. */
+export async function listFrictions(
+  filters: FrictionFilters = {}
+): Promise<Friction[]> {
+  const where: string[] = []
+  const params: unknown[] = []
+  const add = (clause: string, value: unknown) => {
+    params.push(value)
+    where.push(clause.replace("?", `$${params.length}`))
+  }
+
+  const status = filters.status ?? "open"
+  if (status === "open") where.push("resolved_at is null")
+  if (status === "resolved") where.push("resolved_at is not null")
+
+  if (filters.projectId === "none") {
+    where.push("project_id is null")
+  } else if (filters.projectId !== undefined) {
+    // A malformed id matches no Project.
+    if (!UUID.test(filters.projectId)) return []
+    add("project_id = ?", filters.projectId)
+  }
+
+  if (filters.impact !== undefined) add("impact = ?", filters.impact)
+
+  const search = filters.search?.trim()
+  if (search) {
+    const escaped = search.replace(/[\\%_]/g, "\\$&")
+    add("text ilike ? escape '\\'", `%${escaped}%`)
+  }
+
+  const { rows } = await pool().query<FrictionRow>(
+    `select ${COLUMNS} from friction
+     ${where.length ? `where ${where.join(" and ")}` : ""}
+     order by created_at desc, id desc`,
+    params
+  )
+  return rows.map(toFriction)
+}
 
 /** Runs an update/delete and maps "no row" (or a malformed id) to not-found. */
 async function mutate(
