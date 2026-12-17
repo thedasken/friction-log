@@ -12,11 +12,17 @@ export default async function HomePage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   await requireOwner()
-  const filters = parseFilters(await searchParams)
-  const [frictions, projects] = await Promise.all([
-    listFrictions(filters),
-    listProjects(),
-  ])
+  const parsed = parseFilters(await searchParams)
+  const projects = await listProjects()
+  // A stale bookmark may name a deleted Project: ignore it rather than show
+  // an empty feed with no active chip.
+  const filters =
+    parsed.projectId &&
+    parsed.projectId !== "none" &&
+    !projects.some((p) => p.id === parsed.projectId)
+      ? { ...parsed, projectId: undefined }
+      : parsed
+  const frictions = await listFrictions(filters)
 
   return (
     <div className="flex min-h-svh flex-col">
