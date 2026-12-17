@@ -22,8 +22,20 @@ export function ExportActions({ filters }: { filters: FrictionFilters }) {
     startTransition(async () => {
       setMessage(null)
       try {
-        const { text } = await request()
-        await navigator.clipboard.writeText(text)
+        const exported = request()
+        if (typeof ClipboardItem === "undefined") {
+          await navigator.clipboard.writeText((await exported).text)
+        } else {
+          // Safari only accepts the write inside the click's user gesture,
+          // so hand it the pending text instead of awaiting the action first.
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/plain": exported.then(
+                ({ text }) => new Blob([text], { type: "text/plain" })
+              ),
+            }),
+          ])
+        }
         setMessage("Export copié")
       } catch {
         setMessage("Copie impossible")
