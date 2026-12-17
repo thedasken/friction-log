@@ -1,10 +1,12 @@
 "use client"
 
+import Link from "next/link"
 import { useState, useSyncExternalStore, useTransition } from "react"
 
 import {
   deleteFrictionAction,
   editFrictionAction,
+  reopenFrictionAction,
   resolveFrictionAction,
   type ActionResult,
 } from "@/app/actions/frictions"
@@ -18,6 +20,7 @@ export type FeedFriction = {
   impact: Impact
   projectId: string | null
   createdAt: string
+  resolved: boolean
 }
 
 const subscribe = () => () => {}
@@ -159,6 +162,11 @@ function FrictionItem({
           >
             {friction.impact === "high" ? "Impact élevé" : "Impact faible"}
           </span>
+          {friction.resolved && (
+            <span className="mr-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+              Résolue
+            </span>
+          )}
           {projectName && (
             <span className="mr-2 rounded border px-1.5 py-0.5 text-xs">
               {projectName}
@@ -203,9 +211,15 @@ function FrictionItem({
             size="sm"
             variant="ghost"
             disabled={pending}
-            onClick={() => run(() => resolveFrictionAction(friction.id))}
+            onClick={() =>
+              run(() =>
+                friction.resolved
+                  ? reopenFrictionAction(friction.id)
+                  : resolveFrictionAction(friction.id)
+              )
+            }
           >
-            Résolue
+            {friction.resolved ? "Rouvrir" : "Résolue"}
           </Button>
           <Button
             type="button"
@@ -229,7 +243,9 @@ function FrictionItem({
 export function FrictionFeed({
   frictions,
   projects,
+  filtered,
 }: {
+  filtered: boolean
   frictions: FeedFriction[]
   projects: Project[]
 }) {
@@ -241,6 +257,16 @@ export function FrictionFeed({
     () => false
   )
 
+  if (frictions.length === 0 && filtered) {
+    return (
+      <p className="px-4 py-16 text-center text-muted-foreground">
+        Aucune friction ne correspond à ces filtres.{" "}
+        <Link href="/" replace className="underline">
+          Réinitialiser les filtres
+        </Link>
+      </p>
+    )
+  }
   if (frictions.length === 0) {
     return (
       <p className="px-4 py-16 text-center text-muted-foreground">

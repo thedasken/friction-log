@@ -2,17 +2,29 @@ import Link from "next/link"
 
 import { signOut } from "@/app/actions/auth"
 import { CaptureComposer } from "@/app/capture-composer"
+import { FeedFilters, isFiltered, parseFilters } from "@/app/feed-filters"
 import { FrictionFeed } from "@/app/friction-feed"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { requireOwner } from "@/lib/auth/owner"
 import { listFrictions, listProjects } from "@/lib/friction-log"
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
   await requireOwner()
-  const [frictions, projects] = await Promise.all([
-    listFrictions(),
-    listProjects(),
-  ])
+  const parsed = parseFilters(await searchParams)
+  const projects = await listProjects()
+  // A stale bookmark may name a deleted Project: ignore it rather than show
+  // an empty feed with no active chip.
+  const filters =
+    parsed.projectId &&
+    parsed.projectId !== "none" &&
+    !projects.some((p) => p.id === parsed.projectId)
+      ? { ...parsed, projectId: undefined }
+      : parsed
+  const frictions = await listFrictions(filters)
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -33,13 +45,16 @@ export default async function HomePage() {
         </div>
       </header>
       <main className="flex flex-1 flex-col pb-40 md:pb-0">
+        <FeedFilters filters={filters} projects={projects} />
         <FrictionFeed
+          filtered={isFiltered(filters)}
           frictions={frictions.map((f) => ({
             id: f.id,
             text: f.text,
             impact: f.impact,
             projectId: f.projectId,
             createdAt: f.createdAt.toISOString(),
+            resolved: f.resolvedAt !== null,
           }))}
           projects={projects}
         />
