@@ -39,7 +39,6 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
 
   function reset() {
     setMode("view")
-    setName(project.name)
     setError(null)
   }
 
@@ -47,7 +46,7 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
     event.preventDefault()
     startTransition(async () => {
       const result = await renameProjectAction(project.id, name)
-      if (result.ok) setMode("view")
+      if (result.ok) reset()
       else setError(result.error)
     })
   }
@@ -137,7 +136,10 @@ function ProjectRow({ project }: { project: ProjectSummary }) {
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => setMode("rename")}
+          onClick={() => {
+            setName(project.name)
+            setMode("rename")
+          }}
         >
           Renommer
         </Button>

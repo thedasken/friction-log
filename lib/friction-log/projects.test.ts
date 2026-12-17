@@ -161,6 +161,19 @@ describe("deleteProject", () => {
     ])
   })
 
+  it("rejects capturing or editing with the id of a deleted Project", async () => {
+    const project = await createProject({ name: "Acme" })
+    const { id } = await captureFriction({ text: "x" })
+    await deleteProject(project.id)
+
+    await expect(
+      captureFriction({ text: "y", projectId: project.id })
+    ).rejects.toBeInstanceOf(ProjectNotFoundError)
+    await expect(
+      editFriction(id, { projectId: project.id })
+    ).rejects.toBeInstanceOf(ProjectNotFoundError)
+  })
+
   it("returns 0 for a Project with no Frictions", async () => {
     const project = await createProject({ name: "Acme" })
 

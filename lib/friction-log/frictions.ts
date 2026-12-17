@@ -1,5 +1,9 @@
 import { pool } from "./db"
-import { EmptyFrictionTextError, FrictionNotFoundError } from "./errors"
+import {
+  EmptyFrictionTextError,
+  FrictionNotFoundError,
+  ProjectNotFoundError,
+} from "./errors"
 
 export type Impact = "high" | "low"
 
@@ -38,6 +42,19 @@ function toFriction(row: FrictionRow): Friction {
   }
 }
 
+const FOREIGN_KEY_VIOLATION = "23503"
+
+/** A foreign-key violation means the Project no longer exists. */
+function mapForeignKeyViolation(error: unknown, projectId?: string | null) {
+  if (
+    (error as { code?: string }).code === FOREIGN_KEY_VIOLATION &&
+    projectId
+  ) {
+    return new ProjectNotFoundError(projectId)
+  }
+  return error
+}
+
 /** Records a new open Friction; Low impact and no Project unless given. */
 export async function captureFriction(input: {
   text: string
@@ -46,13 +63,17 @@ export async function captureFriction(input: {
 }): Promise<Friction> {
   const text = input.text.trim()
   if (text === "") throw new EmptyFrictionTextError()
-  const { rows } = await pool().query<FrictionRow>(
-    `insert into friction (text, impact, project_id)
-     values ($1, $2, $3)
-     returning ${COLUMNS}`,
-    [text, input.impact ?? "low", input.projectId ?? null]
-  )
-  return toFriction(rows[0])
+  try {
+    const { rows } = await pool().query<FrictionRow>(
+      `insert into friction (text, impact, project_id)
+       values ($1, $2, $3)
+       returning ${COLUMNS}`,
+      [text, input.impact ?? "low", input.projectId ?? null]
+    )
+    return toFriction(rows[0])
+  } catch (error) {
+    throw mapForeignKeyViolation(error, input.projectId)
+  }
 }
 
 /** Open Frictions, newest first. */
@@ -92,22 +113,26 @@ export async function editFriction(
     text = changes.text.trim()
     if (text === "") throw new EmptyFrictionTextError()
   }
-  return mutate(
-    id,
-    `update friction
+  try {
+    return await mutate(
+      id,
+      `update friction
      set text = coalesce($2, text),
          impact = coalesce($3, impact),
          project_id = case when $4 then $5::uuid else project_id end,
          updated_at = clock_timestamp()
      where id = $1
      returning ${COLUMNS}`,
-    [
-      text,
-      changes.impact ?? null,
-      changes.projectId !== undefined,
-      changes.projectId ?? null,
-    ]
-  )
+      [
+        text,
+        changes.impact ?? null,
+        changes.projectId !== undefined,
+        changes.projectId ?? null,
+      ]
+    )
+  } catch (error) {
+    throw mapForeignKeyViolation(error, changes.projectId)
+  }
 }
 
 /** Permanently removes a Friction. */
