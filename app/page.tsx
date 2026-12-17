@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { signOut } from "@/app/actions/auth"
 import { CaptureComposer } from "@/app/capture-composer"
+import { ExportActions } from "@/app/export-actions"
 import { FeedFilters, isFiltered, parseFilters } from "@/app/feed-filters"
 import { FrictionFeed } from "@/app/friction-feed"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -46,6 +47,7 @@ export default async function HomePage({
       </header>
       <main className="flex flex-1 flex-col pb-40 md:pb-0">
         <FeedFilters filters={filters} projects={projects} />
+        <ExportActions filters={filters} />
         <FrictionFeed
           filtered={isFiltered(filters)}
           frictions={frictions.map((f) => ({
