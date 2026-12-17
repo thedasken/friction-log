@@ -8,7 +8,13 @@
 
 ## Tooling
 
-Before changing anything in `app/`, read the matching guide in `node_modules/next/dist/docs/`.
+Before changing anything in `app/`, read the matching guide in `node_modules/next/dist/docs/01-app/01-getting-started/`:
+
+- Server Actions, forms, mutations: `07-mutating-data.md`
+- Client vs Server Components, `"use client"`: `05-server-and-client-components.md`
+- Data reads in pages: `06-fetching-data.md`
+- Cache invalidation (`revalidatePath`): `09-revalidating.md`
+- Anything else: `index.md` there, then `../02-guides/`.
 
 Format with `pnpm format`; `prettier --write <dir>` also rewrites files outside its glob (`.css`).
 
