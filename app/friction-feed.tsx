@@ -9,7 +9,7 @@ import {
   type ActionResult,
 } from "@/app/actions/frictions"
 import { Button } from "@/components/ui/button"
-import { ProjectSelect } from "@/app/project-select"
+import { ProjectSelect, useProjectOptions } from "@/app/project-select"
 import type { Impact, Project } from "@/lib/friction-log"
 
 export type FeedFriction = {
@@ -55,6 +55,7 @@ function FrictionItem({
   const [text, setText] = useState(friction.text)
   const [impact, setImpact] = useState(friction.impact)
   const [projectId, setProjectId] = useState(friction.projectId)
+  const [options, addOption] = useProjectOptions(projects)
   const projectName = projects.find((p) => p.id === friction.projectId)?.name
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -92,9 +93,10 @@ function FrictionItem({
         />
         <div className="flex flex-wrap items-center gap-2">
           <ProjectSelect
-            projects={projects}
+            projects={options}
             value={projectId}
             onChange={setProjectId}
+            onCreated={addOption}
             label="Projet de la friction"
             size="sm"
           />

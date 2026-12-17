@@ -10,30 +10,42 @@ import type { Project } from "@/lib/friction-log"
 const NEW_PROJECT = "__new__"
 
 /**
- * Optional Project select. Choosing "+ Nouveau projet" opens a name-only
+ * The Projects a select offers: the server's list plus any created since the
+ * last refresh, so a new Project can be selected before the refresh lands.
+ */
+export function useProjectOptions(projects: Project[]) {
+  const [created, setCreated] = useState<Project[]>([])
+  const known = new Set(projects.map((p) => p.id))
+  const options = [...projects, ...created.filter((p) => !known.has(p.id))]
+  return [
+    options,
+    (project: Project) => setCreated((l) => [...l, project]),
+  ] as const
+}
+
+/**
+ * Optional Project select, with a one-tap clear button. Choosing "+ Nouveau projet" opens a name-only
  * modal; on success the new Project is added and selected.
  */
 export function ProjectSelect({
   projects,
   value,
   onChange,
+  onCreated,
   label,
   size = "base",
 }: {
   projects: Project[]
   value: string | null
   onChange: (projectId: string | null) => void
+  onCreated: (project: Project) => void
   label: string
   size?: "base" | "sm"
 }) {
-  const [created, setCreated] = useState<Project[]>([])
   const [open, setOpen] = useState(false)
   const [name, setName] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
-
-  const known = new Set(projects.map((p) => p.id))
-  const options = [...projects, ...created.filter((p) => !known.has(p.id))]
 
   function close() {
     setOpen(false)
@@ -47,7 +59,7 @@ export function ProjectSelect({
     startTransition(async () => {
       const result = await createProjectAction(name)
       if (result.ok) {
-        setCreated((list) => [...list, result.project])
+        onCreated(result.project)
         onChange(result.project.id)
         close()
       } else {
@@ -71,13 +83,24 @@ export function ProjectSelect({
         className={`min-w-0 rounded-md border bg-background px-2 ${size === "sm" ? "h-7 text-sm" : "h-9 text-base"}`}
       >
         <option value="">Aucun projet</option>
-        {options.map((project) => (
+        {projects.map((project) => (
           <option key={project.id} value={project.id}>
             {project.name}
           </option>
         ))}
         <option value={NEW_PROJECT}>+ Nouveau projet</option>
       </select>
+      {value !== null && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label="Effacer le projet"
+          onClick={() => onChange(null)}
+        >
+          ×
+        </Button>
+      )}
       {open &&
         // Portal: the select lives inside other forms, and forms cannot nest.
         createPortal(

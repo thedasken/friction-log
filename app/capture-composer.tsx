@@ -9,7 +9,7 @@ import {
 } from "react"
 
 import { captureFrictionAction } from "@/app/actions/frictions"
-import { ProjectSelect } from "@/app/project-select"
+import { ProjectSelect, useProjectOptions } from "@/app/project-select"
 import { Button } from "@/components/ui/button"
 import type { Project } from "@/lib/friction-log"
 
@@ -39,9 +39,8 @@ export function CaptureComposer({ projects }: { projects: Project[] }) {
     () => null
   )
   // A remembered Project that no longer exists is ignored.
-  const projectId = projects.some((p) => p.id === remembered)
-    ? remembered
-    : null
+  const [options, addOption] = useProjectOptions(projects)
+  const projectId = options.some((p) => p.id === remembered) ? remembered : null
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -104,9 +103,10 @@ export function CaptureComposer({ projects }: { projects: Project[] }) {
           </p>
           <div className="flex items-center gap-2">
             <ProjectSelect
-              projects={projects}
+              projects={options}
               value={projectId}
               onChange={rememberProject}
+              onCreated={addOption}
               label="Projet"
             />
             <Button
