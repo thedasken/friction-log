@@ -16,6 +16,9 @@ export default defineConfig({
     globalSetup: ["test/neon-branch.global-setup.ts"],
     setupFiles: ["test/setup.ts"],
     hookTimeout: 120_000,
+    // Every test round-trips to a remote Neon branch: the 5 s default flakes
+    // when the link is slow.
+    testTimeout: 30_000,
     // All files share one ephemeral database and reset it in beforeEach.
     fileParallelism: false,
   },
