@@ -5,18 +5,24 @@ import { revalidatePath } from "next/cache"
 import { requireOwner } from "@/lib/auth/owner"
 import {
   captureFriction,
+  createProject,
   deleteFriction,
+  DuplicateProjectNameError,
   editFriction,
   EmptyFrictionTextError,
+  EmptyProjectNameError,
   FrictionNotFoundError,
   reopenFriction,
   resolveFriction,
   type Impact,
+  type Project,
 } from "@/lib/friction-log"
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 
 const EMPTY_TEXT = "Écris quelque chose avant d’enregistrer."
+const EMPTY_PROJECT_NAME = "Donne un nom au projet."
+const DUPLICATE_PROJECT = "Ce projet existe déjà."
 const NOT_FOUND = "Cette friction n’existe plus."
 
 async function run(operation: () => Promise<unknown>): Promise<ActionResult> {
@@ -25,6 +31,12 @@ async function run(operation: () => Promise<unknown>): Promise<ActionResult> {
   } catch (error) {
     if (error instanceof EmptyFrictionTextError) {
       return { ok: false, error: EMPTY_TEXT }
+    }
+    if (error instanceof EmptyProjectNameError) {
+      return { ok: false, error: EMPTY_PROJECT_NAME }
+    }
+    if (error instanceof DuplicateProjectNameError) {
+      return { ok: false, error: DUPLICATE_PROJECT }
     }
     if (error instanceof FrictionNotFoundError) {
       revalidatePath("/")
@@ -38,19 +50,32 @@ async function run(operation: () => Promise<unknown>): Promise<ActionResult> {
 
 export async function captureFrictionAction(
   text: string,
-  impact: Impact = "low"
+  impact: Impact = "low",
+  projectId: string | null = null
 ): Promise<ActionResult> {
   await requireOwner()
-  return run(() => captureFriction({ text, impact }))
+  return run(() => captureFriction({ text, impact, projectId }))
 }
 
 export async function editFrictionAction(
   id: string,
   text: string,
-  impact: Impact
+  impact: Impact,
+  projectId: string | null
 ): Promise<ActionResult> {
   await requireOwner()
-  return run(() => editFriction(id, { text, impact }))
+  return run(() => editFriction(id, { text, impact, projectId }))
+}
+
+export async function createProjectAction(
+  name: string
+): Promise<{ ok: true; project: Project } | { ok: false; error: string }> {
+  await requireOwner()
+  let project: Project | undefined
+  const result = await run(async () => {
+    project = await createProject({ name })
+  })
+  return result.ok ? { ok: true, project: project! } : result
 }
 
 export async function deleteFrictionAction(id: string): Promise<ActionResult> {

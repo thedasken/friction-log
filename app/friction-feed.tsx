@@ -9,12 +9,14 @@ import {
   type ActionResult,
 } from "@/app/actions/frictions"
 import { Button } from "@/components/ui/button"
-import type { Impact } from "@/lib/friction-log"
+import { ProjectSelect, useProjectOptions } from "@/app/project-select"
+import type { Impact, Project } from "@/lib/friction-log"
 
 export type FeedFriction = {
   id: string
   text: string
   impact: Impact
+  projectId: string | null
   createdAt: string
 }
 
@@ -41,11 +43,20 @@ function groupByDay(frictions: FeedFriction[]) {
   return [...groups]
 }
 
-function FrictionItem({ friction }: { friction: FeedFriction }) {
+function FrictionItem({
+  friction,
+  projects,
+}: {
+  friction: FeedFriction
+  projects: Project[]
+}) {
   const [editing, setEditing] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [text, setText] = useState(friction.text)
   const [impact, setImpact] = useState(friction.impact)
+  const [projectId, setProjectId] = useState(friction.projectId)
+  const [options, addOption] = useProjectOptions(projects)
+  const projectName = projects.find((p) => p.id === friction.projectId)?.name
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -64,6 +75,7 @@ function FrictionItem({ friction }: { friction: FeedFriction }) {
   function startEditing() {
     setText(friction.text)
     setImpact(friction.impact)
+    setProjectId(friction.projectId)
     setError(null)
     setEditing(true)
   }
@@ -80,6 +92,14 @@ function FrictionItem({ friction }: { friction: FeedFriction }) {
           className="w-full resize-none rounded-md border bg-transparent px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <div className="flex flex-wrap items-center gap-2">
+          <ProjectSelect
+            projects={options}
+            value={projectId}
+            onChange={setProjectId}
+            onCreated={addOption}
+            label="Projet de la friction"
+            size="sm"
+          />
           <Button
             type="button"
             size="sm"
@@ -95,7 +115,7 @@ function FrictionItem({ friction }: { friction: FeedFriction }) {
             disabled={pending}
             onClick={() =>
               run(
-                () => editFrictionAction(friction.id, text, impact),
+                () => editFrictionAction(friction.id, text, impact, projectId),
                 () => setEditing(false)
               )
             }
@@ -139,6 +159,11 @@ function FrictionItem({ friction }: { friction: FeedFriction }) {
           >
             {friction.impact === "high" ? "Impact élevé" : "Impact faible"}
           </span>
+          {projectName && (
+            <span className="mr-2 rounded border px-1.5 py-0.5 text-xs">
+              {projectName}
+            </span>
+          )}
           {friction.text}
         </p>
       </div>
@@ -201,7 +226,13 @@ function FrictionItem({ friction }: { friction: FeedFriction }) {
   )
 }
 
-export function FrictionFeed({ frictions }: { frictions: FeedFriction[] }) {
+export function FrictionFeed({
+  frictions,
+  projects,
+}: {
+  frictions: FeedFriction[]
+  projects: Project[]
+}) {
   // Days and times depend on the browser's timezone, so render them only
   // after hydration to avoid a server/client mismatch.
   const hydrated = useSyncExternalStore(
@@ -229,7 +260,11 @@ export function FrictionFeed({ frictions }: { frictions: FeedFriction[] }) {
           </h2>
           <ul className="flex flex-col divide-y rounded-md border">
             {items.map((friction) => (
-              <FrictionItem key={friction.id} friction={friction} />
+              <FrictionItem
+                key={friction.id}
+                friction={friction}
+                projects={projects}
+              />
             ))}
           </ul>
         </section>
