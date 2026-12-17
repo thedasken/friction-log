@@ -31,6 +31,10 @@ Read during review. Mechanical rules live in tooling (Prettier, ESLint incl.
 
 ## Tests
 
+- **Two seams.** Seam 1 is the exports of `lib/friction-log`, tested with
+  Vitest against the ephemeral Neon branch. Seam 2 is the running app,
+  driven through the UI by Playwright (`e2e/`). Each ticket names the seam
+  its tests use; a test at any other boundary needs the user's agreement.
 - **Through the public interface.** Seam 1 tests call `lib/friction-log`
   exports against the ephemeral Neon branch: no database mocks, no assertions
   on SQL shape or internal helpers.

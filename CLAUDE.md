@@ -6,6 +6,12 @@
 
 `next dev` rewrites `AGENTS.md`. Restore it (`git checkout AGENTS.md`) before staging, unless the change is the point of the commit.
 
+## Tooling
+
+Before changing anything in `app/`, read the matching guide in `node_modules/next/dist/docs/`.
+
+Format with `pnpm format`; `prettier --write <dir>` also rewrites files outside its glob (`.css`).
+
 ## Agent skills
 
 ### Issue tracker
