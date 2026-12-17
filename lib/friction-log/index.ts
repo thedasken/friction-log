@@ -31,6 +31,8 @@ export {
   renameProject,
 } from "./projects"
 export type { Project, ProjectSummary } from "./projects"
+export { buildExport } from "./export"
+export type { FrictionExport } from "./export"
 export {
   captureFriction,
   deleteFriction,
