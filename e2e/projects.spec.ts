@@ -28,7 +28,7 @@ test("the Projects page lists names and Friction counts, reached from the header
   await capture(page, `Un ${Date.now()}`)
   await capture(page, `Deux ${Date.now()}`)
 
-  await page.getByRole("link", { name: "Projets" }).click()
+  await page.getByRole("link", { name: "Projets", exact: true }).click()
   await expect(page).toHaveURL(/\/projects$/)
   const row = page.getByRole("listitem").filter({ hasText: project })
   await expect(row).toContainText("2 frictions")
