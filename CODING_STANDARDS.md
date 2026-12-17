@@ -38,6 +38,10 @@ Read during review. Mechanical rules live in tooling (Prettier, ESLint incl.
 - **Through the public interface.** Seam 1 tests call `lib/friction-log`
   exports against the ephemeral Neon branch: no database mocks, no assertions
   on SQL shape or internal helpers.
+- **Schema-only behaviour gets a helper.** A rule only the schema enforces
+  (foreign-key actions such as `ON DELETE SET NULL`, constraints with no
+  public operation to reach them) is tested with a named helper in `test/`
+  next to `resetDatabase()`, never with inline SQL in a test file.
 - **Reset through the helper.** Seam 1 tests reset the database with
   `resetDatabase()` from `test/reset-db.ts` (add new tables there), not with
   their own SQL.
@@ -49,3 +53,8 @@ Read during review. Mechanical rules live in tooling (Prettier, ESLint incl.
   another spec's data.
 - **Seam 2 asserts on persisted state.** Reload before asserting what a
   capture produced, so the check reads the database and not client state.
+  Wait for the action to finish first (the button or form returns to its idle
+  state), or the reload races the Server Action and loses the write.
+- **Seam 2 scopes `alert` locators.** Next injects its own
+  `role="alert"` route announcer, so `getByRole("alert")` matches two
+  elements; query inside the dialog or form that owns the message.
