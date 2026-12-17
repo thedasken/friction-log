@@ -22,9 +22,15 @@ export {
   EmptyFrictionTextError,
   EmptyProjectNameError,
   FrictionNotFoundError,
+  ProjectNotFoundError,
 } from "./errors"
-export { createProject, listProjects } from "./projects"
-export type { Project } from "./projects"
+export {
+  createProject,
+  deleteProject,
+  listProjects,
+  renameProject,
+} from "./projects"
+export type { Project, ProjectSummary } from "./projects"
 export {
   captureFriction,
   deleteFriction,
