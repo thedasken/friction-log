@@ -1,8 +1,22 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
+import { useState, useSyncExternalStore, useTransition } from "react"
 
-export type FeedFriction = { id: string; text: string; createdAt: string }
+import {
+  deleteFrictionAction,
+  editFrictionAction,
+  resolveFrictionAction,
+  type ActionResult,
+} from "@/app/actions/frictions"
+import { Button } from "@/components/ui/button"
+import type { Impact } from "@/lib/friction-log"
+
+export type FeedFriction = {
+  id: string
+  text: string
+  impact: Impact
+  createdAt: string
+}
 
 const subscribe = () => () => {}
 
@@ -25,6 +39,166 @@ function groupByDay(frictions: FeedFriction[]) {
     groups.set(day, [...(groups.get(day) ?? []), friction])
   }
   return [...groups]
+}
+
+function FrictionItem({ friction }: { friction: FeedFriction }) {
+  const [editing, setEditing] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [text, setText] = useState(friction.text)
+  const [impact, setImpact] = useState(friction.impact)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+
+  function run(operation: () => Promise<ActionResult>, onDone?: () => void) {
+    startTransition(async () => {
+      const result = await operation()
+      if (result.ok) {
+        setError(null)
+        onDone?.()
+      } else {
+        setError(result.error)
+      }
+    })
+  }
+
+  function startEditing() {
+    setText(friction.text)
+    setImpact(friction.impact)
+    setError(null)
+    setEditing(true)
+  }
+
+  if (editing) {
+    return (
+      <li className="flex flex-col gap-2 px-3 py-2">
+        <textarea
+          autoFocus
+          rows={2}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          aria-label="Modifier la friction"
+          className="w-full resize-none rounded-md border bg-transparent px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={impact === "high" ? "default" : "outline"}
+            aria-pressed={impact === "high"}
+            onClick={() => setImpact(impact === "high" ? "low" : "high")}
+          >
+            Impact élevé
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={pending}
+            onClick={() =>
+              run(
+                () => editFrictionAction(friction.id, text, impact),
+                () => setEditing(false)
+              )
+            }
+          >
+            Valider
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setEditing(false)}
+          >
+            Annuler
+          </Button>
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </li>
+    )
+  }
+
+  return (
+    <li className="flex flex-col gap-2 px-3 py-2">
+      <div className="flex gap-3">
+        <time
+          dateTime={friction.createdAt}
+          className="shrink-0 text-sm text-muted-foreground tabular-nums"
+        >
+          {timeFormat.format(new Date(friction.createdAt))}
+        </time>
+        <p className="break-words whitespace-pre-wrap">
+          <span
+            className={
+              friction.impact === "high"
+                ? "mr-2 rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive"
+                : "mr-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+            }
+          >
+            {friction.impact === "high" ? "Impact élevé" : "Impact faible"}
+          </span>
+          {friction.text}
+        </p>
+      </div>
+      {confirmingDelete ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm">Supprimer cette friction ?</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="destructive"
+            disabled={pending}
+            onClick={() => run(() => deleteFrictionAction(friction.id))}
+          >
+            Confirmer la suppression
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setConfirmingDelete(false)}
+          >
+            Annuler
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-1">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={startEditing}
+          >
+            Modifier
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={pending}
+            onClick={() => run(() => resolveFrictionAction(friction.id))}
+          >
+            Résolue
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setConfirmingDelete(true)}
+          >
+            Supprimer
+          </Button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </li>
+  )
 }
 
 export function FrictionFeed({ frictions }: { frictions: FeedFriction[] }) {
@@ -55,17 +229,7 @@ export function FrictionFeed({ frictions }: { frictions: FeedFriction[] }) {
           </h2>
           <ul className="flex flex-col divide-y rounded-md border">
             {items.map((friction) => (
-              <li key={friction.id} className="flex gap-3 px-3 py-2">
-                <time
-                  dateTime={friction.createdAt}
-                  className="shrink-0 text-sm text-muted-foreground tabular-nums"
-                >
-                  {timeFormat.format(new Date(friction.createdAt))}
-                </time>
-                <p className="break-words whitespace-pre-wrap">
-                  {friction.text}
-                </p>
-              </li>
+              <FrictionItem key={friction.id} friction={friction} />
             ))}
           </ul>
         </section>

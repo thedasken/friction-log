@@ -16,5 +16,7 @@ export default defineConfig({
     globalSetup: ["test/neon-branch.global-setup.ts"],
     setupFiles: ["test/setup.ts"],
     hookTimeout: 120_000,
+    // All files share one ephemeral database and reset it in beforeEach.
+    fileParallelism: false,
   },
 })

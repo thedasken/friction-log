@@ -24,6 +24,7 @@ export default async function HomePage() {
           frictions={frictions.map((f) => ({
             id: f.id,
             text: f.text,
+            impact: f.impact,
             createdAt: f.createdAt.toISOString(),
           }))}
         />
