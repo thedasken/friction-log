@@ -13,3 +13,19 @@ export class FrictionNotFoundError extends Error {
     this.name = "FrictionNotFoundError"
   }
 }
+
+/** Thrown when a Project's name is empty or whitespace-only. */
+export class EmptyProjectNameError extends Error {
+  constructor() {
+    super("Project name must not be empty")
+    this.name = "EmptyProjectNameError"
+  }
+}
+
+/** Thrown when a Project name is already taken (case/whitespace-insensitive). */
+export class DuplicateProjectNameError extends Error {
+  constructor(name: string) {
+    super(`Project name already used: ${name}`)
+    this.name = "DuplicateProjectNameError"
+  }
+}

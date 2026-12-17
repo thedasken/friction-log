@@ -14,6 +14,7 @@ export async function resetDatabase(): Promise<void> {
   await client.connect()
   try {
     await client.query("delete from friction")
+    await client.query("delete from project")
   } finally {
     await client.end()
   }

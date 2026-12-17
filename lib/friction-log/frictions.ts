@@ -79,10 +79,13 @@ async function mutate(
   return toFriction(rows[0])
 }
 
-/** Changes a Friction's text and/or Impact; omitted fields stay as they are. */
+/**
+ * Changes a Friction's text, Impact and/or Project (`null` clears it);
+ * omitted fields stay as they are.
+ */
 export async function editFriction(
   id: string,
-  changes: { text?: string; impact?: Impact }
+  changes: { text?: string; impact?: Impact; projectId?: string | null }
 ): Promise<Friction> {
   let text: string | null = null
   if (changes.text !== undefined) {
@@ -94,10 +97,16 @@ export async function editFriction(
     `update friction
      set text = coalesce($2, text),
          impact = coalesce($3, impact),
+         project_id = case when $4 then $5::uuid else project_id end,
          updated_at = clock_timestamp()
      where id = $1
      returning ${COLUMNS}`,
-    [text, changes.impact ?? null]
+    [
+      text,
+      changes.impact ?? null,
+      changes.projectId !== undefined,
+      changes.projectId ?? null,
+    ]
   )
 }
 

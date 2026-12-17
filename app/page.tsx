@@ -3,11 +3,14 @@ import { CaptureComposer } from "@/app/capture-composer"
 import { FrictionFeed } from "@/app/friction-feed"
 import { Button } from "@/components/ui/button"
 import { requireOwner } from "@/lib/auth/owner"
-import { listFrictions } from "@/lib/friction-log"
+import { listFrictions, listProjects } from "@/lib/friction-log"
 
 export default async function HomePage() {
   await requireOwner()
-  const frictions = await listFrictions()
+  const [frictions, projects] = await Promise.all([
+    listFrictions(),
+    listProjects(),
+  ])
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -25,10 +28,12 @@ export default async function HomePage() {
             id: f.id,
             text: f.text,
             impact: f.impact,
+            projectId: f.projectId,
             createdAt: f.createdAt.toISOString(),
           }))}
+          projects={projects}
         />
-        <CaptureComposer />
+        <CaptureComposer projects={projects} />
       </main>
     </div>
   )

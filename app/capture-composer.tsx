@@ -1,16 +1,47 @@
 "use client"
 
-import { useEffect, useRef, useState, useTransition } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react"
 
 import { captureFrictionAction } from "@/app/actions/frictions"
+import { ProjectSelect } from "@/app/project-select"
 import { Button } from "@/components/ui/button"
+import type { Project } from "@/lib/friction-log"
 
-export function CaptureComposer() {
+const LAST_PROJECT_KEY = "friction-log:last-project"
+const LAST_PROJECT_EVENT = "friction-log:last-project"
+
+function subscribeLastProject(callback: () => void) {
+  window.addEventListener(LAST_PROJECT_EVENT, callback)
+  return () => window.removeEventListener(LAST_PROJECT_EVENT, callback)
+}
+
+function rememberProject(projectId: string | null) {
+  if (projectId) localStorage.setItem(LAST_PROJECT_KEY, projectId)
+  else localStorage.removeItem(LAST_PROJECT_KEY)
+  window.dispatchEvent(new Event(LAST_PROJECT_EVENT))
+}
+
+export function CaptureComposer({ projects }: { projects: Project[] }) {
   const [text, setText] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [highImpact, setHighImpact] = useState(false)
   const [saved, setSaved] = useState(false)
   const [pending, startTransition] = useTransition()
+  const remembered = useSyncExternalStore(
+    subscribeLastProject,
+    () => localStorage.getItem(LAST_PROJECT_KEY),
+    () => null
+  )
+  // A remembered Project that no longer exists is ignored.
+  const projectId = projects.some((p) => p.id === remembered)
+    ? remembered
+    : null
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -25,7 +56,8 @@ export function CaptureComposer() {
     startTransition(async () => {
       const result = await captureFrictionAction(
         text,
-        highImpact ? "high" : "low"
+        highImpact ? "high" : "low",
+        projectId
       )
       if (result.ok) {
         setText("")
@@ -71,6 +103,12 @@ export function CaptureComposer() {
             {error ?? (saved ? "Friction enregistrée" : "")}
           </p>
           <div className="flex items-center gap-2">
+            <ProjectSelect
+              projects={projects}
+              value={projectId}
+              onChange={rememberProject}
+              label="Projet"
+            />
             <Button
               type="button"
               variant={highImpact ? "default" : "outline"}
