@@ -9,23 +9,14 @@ import {
 } from "react"
 
 import { captureFrictionAction } from "@/app/actions/frictions"
+import {
+  LAST_PROJECT_KEY,
+  rememberProject,
+  subscribeLastProject,
+} from "@/app/last-project"
 import { ProjectSelect, useProjectOptions } from "@/app/project-select"
 import { Button } from "@/components/ui/button"
 import type { Project } from "@/lib/friction-log"
-
-const LAST_PROJECT_KEY = "friction-log:last-project"
-const LAST_PROJECT_EVENT = "friction-log:last-project"
-
-function subscribeLastProject(callback: () => void) {
-  window.addEventListener(LAST_PROJECT_EVENT, callback)
-  return () => window.removeEventListener(LAST_PROJECT_EVENT, callback)
-}
-
-function rememberProject(projectId: string | null) {
-  if (projectId) localStorage.setItem(LAST_PROJECT_KEY, projectId)
-  else localStorage.removeItem(LAST_PROJECT_KEY)
-  window.dispatchEvent(new Event(LAST_PROJECT_EVENT))
-}
 
 export function CaptureComposer({ projects }: { projects: Project[] }) {
   const [text, setText] = useState("")

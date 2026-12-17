@@ -29,3 +29,11 @@ export class DuplicateProjectNameError extends Error {
     this.name = "DuplicateProjectNameError"
   }
 }
+
+/** Thrown when an operation targets a Project that does not exist. */
+export class ProjectNotFoundError extends Error {
+  constructor(id: string) {
+    super(`Project not found: ${id}`)
+    this.name = "ProjectNotFoundError"
+  }
+}

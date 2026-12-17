@@ -7,11 +7,14 @@ import {
   captureFriction,
   createProject,
   deleteFriction,
+  deleteProject,
   DuplicateProjectNameError,
   editFriction,
   EmptyFrictionTextError,
   EmptyProjectNameError,
   FrictionNotFoundError,
+  ProjectNotFoundError,
+  renameProject,
   reopenFriction,
   resolveFriction,
   type Impact,
@@ -23,7 +26,13 @@ export type ActionResult = { ok: true } | { ok: false; error: string }
 const EMPTY_TEXT = "Écris quelque chose avant d’enregistrer."
 const EMPTY_PROJECT_NAME = "Donne un nom au projet."
 const DUPLICATE_PROJECT = "Ce projet existe déjà."
+const PROJECT_NOT_FOUND = "Ce projet n’existe plus."
 const NOT_FOUND = "Cette friction n’existe plus."
+
+function revalidateAll() {
+  revalidatePath("/")
+  revalidatePath("/projects")
+}
 
 async function run(operation: () => Promise<unknown>): Promise<ActionResult> {
   try {
@@ -42,9 +51,13 @@ async function run(operation: () => Promise<unknown>): Promise<ActionResult> {
       revalidatePath("/")
       return { ok: false, error: NOT_FOUND }
     }
+    if (error instanceof ProjectNotFoundError) {
+      revalidateAll()
+      return { ok: false, error: PROJECT_NOT_FOUND }
+    }
     throw error
   }
-  revalidatePath("/")
+  revalidateAll()
   return { ok: true }
 }
 
@@ -91,4 +104,17 @@ export async function resolveFrictionAction(id: string): Promise<ActionResult> {
 export async function reopenFrictionAction(id: string): Promise<ActionResult> {
   await requireOwner()
   return run(() => reopenFriction(id))
+}
+
+export async function renameProjectAction(
+  id: string,
+  name: string
+): Promise<ActionResult> {
+  await requireOwner()
+  return run(() => renameProject(id, { name }))
+}
+
+export async function deleteProjectAction(id: string): Promise<ActionResult> {
+  await requireOwner()
+  return run(() => deleteProject(id))
 }
