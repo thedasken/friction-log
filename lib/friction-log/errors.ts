@@ -5,3 +5,11 @@ export class EmptyFrictionTextError extends Error {
     this.name = "EmptyFrictionTextError"
   }
 }
+
+/** Thrown when an operation targets a Friction that does not exist. */
+export class FrictionNotFoundError extends Error {
+  constructor(id: string) {
+    super(`Friction not found: ${id}`)
+    this.name = "FrictionNotFoundError"
+  }
+}

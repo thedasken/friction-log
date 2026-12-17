@@ -1,5 +1,5 @@
 import { pool } from "./db"
-import { EmptyFrictionTextError } from "./errors"
+import { EmptyFrictionTextError, FrictionNotFoundError } from "./errors"
 
 export type Impact = "high" | "low"
 
@@ -63,4 +63,67 @@ export async function listFrictions(): Promise<Friction[]> {
      order by created_at desc, id desc`
   )
   return rows.map(toFriction)
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Runs an update/delete and maps "no row" (or a malformed id) to not-found. */
+async function mutate(
+  id: string,
+  sql: string,
+  params: unknown[] = []
+): Promise<Friction> {
+  if (!UUID.test(id)) throw new FrictionNotFoundError(id)
+  const { rows } = await pool().query<FrictionRow>(sql, [id, ...params])
+  if (rows.length === 0) throw new FrictionNotFoundError(id)
+  return toFriction(rows[0])
+}
+
+/** Changes a Friction's text and/or Impact; omitted fields stay as they are. */
+export async function editFriction(
+  id: string,
+  changes: { text?: string; impact?: Impact }
+): Promise<Friction> {
+  let text: string | null = null
+  if (changes.text !== undefined) {
+    text = changes.text.trim()
+    if (text === "") throw new EmptyFrictionTextError()
+  }
+  return mutate(
+    id,
+    `update friction
+     set text = coalesce($2, text),
+         impact = coalesce($3, impact),
+         updated_at = clock_timestamp()
+     where id = $1
+     returning ${COLUMNS}`,
+    [text, changes.impact ?? null]
+  )
+}
+
+/** Permanently removes a Friction. */
+export async function deleteFriction(id: string): Promise<void> {
+  await mutate(id, `delete from friction where id = $1 returning ${COLUMNS}`)
+}
+
+/** Marks a Friction Resolved, recording the resolution date. */
+export async function resolveFriction(id: string): Promise<Friction> {
+  return mutate(
+    id,
+    `update friction
+     set resolved_at = coalesce(resolved_at, now()), updated_at = clock_timestamp()
+     where id = $1
+     returning ${COLUMNS}`
+  )
+}
+
+/** Reopens a Resolved Friction, clearing its resolution date. */
+export async function reopenFriction(id: string): Promise<Friction> {
+  return mutate(
+    id,
+    `update friction
+     set resolved_at = null, updated_at = clock_timestamp()
+     where id = $1
+     returning ${COLUMNS}`
+  )
 }

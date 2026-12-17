@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 export function CaptureComposer() {
   const [text, setText] = useState("")
   const [error, setError] = useState<string | null>(null)
+  const [highImpact, setHighImpact] = useState(false)
   const [saved, setSaved] = useState(false)
   const [pending, startTransition] = useTransition()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -22,9 +23,13 @@ export function CaptureComposer() {
     event.preventDefault()
     setSaved(false)
     startTransition(async () => {
-      const result = await captureFrictionAction(text)
+      const result = await captureFrictionAction(
+        text,
+        highImpact ? "high" : "low"
+      )
       if (result.ok) {
         setText("")
+        setHighImpact(false)
         setError(null)
         setSaved(true)
       } else {
@@ -65,9 +70,19 @@ export function CaptureComposer() {
           >
             {error ?? (saved ? "Friction enregistrée" : "")}
           </p>
-          <Button type="submit" disabled={pending}>
-            Enregistrer
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant={highImpact ? "default" : "outline"}
+              aria-pressed={highImpact}
+              onClick={() => setHighImpact((value) => !value)}
+            >
+              Impact élevé
+            </Button>
+            <Button type="submit" disabled={pending}>
+              Enregistrer
+            </Button>
+          </div>
         </div>
       </div>
     </form>
