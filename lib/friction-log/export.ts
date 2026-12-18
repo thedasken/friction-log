@@ -1,13 +1,6 @@
 import { listFrictions, type FrictionFilters } from "./frictions"
 import { listProjects } from "./projects"
-
-export const EXPORT_PROMPT = `You are analysing a log of frictions: small annoyances and problems noted down as they happened. The JSON below lists them (impact is "high" or "low"; status is "open" or "resolved").
-
-1. Group the frictions into recurring problems, naming each group and listing the frictions it contains.
-2. Rank the groups by how much they matter, using impact, frequency and whether they are still open.
-3. For each group, propose concrete solutions, starting with the cheapest one that would help.
-
-Flag frictions that do not fit any group rather than forcing them in.`
+import { getExportPrompt } from "./settings"
 
 export type FrictionExport = {
   prompt: string
@@ -64,9 +57,10 @@ export async function buildExport(
 ): Promise<FrictionExport> {
   const status = filters.status ?? "all"
   const search = filters.search?.trim() || null
-  const [frictions, projects] = await Promise.all([
+  const [frictions, projects, prompt] = await Promise.all([
     listFrictions({ ...filters, status }),
     listProjects(),
+    getExportPrompt(),
   ])
   const projectNames = new Map(projects.map((p) => [p.id, p.name]))
   const format = offsetFormatter(options.timeZone ?? "UTC")
@@ -96,5 +90,5 @@ export async function buildExport(
     null,
     2
   )
-  return { prompt: EXPORT_PROMPT, json, text: `${EXPORT_PROMPT}\n\n${json}` }
+  return { prompt, json, text: `${prompt}\n\n${json}` }
 }

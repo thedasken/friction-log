@@ -1,3 +1,11 @@
+/** Thrown when a custom Export prompt is empty or whitespace-only. */
+export class EmptyExportPromptError extends Error {
+  constructor() {
+    super("Export prompt must not be empty")
+    this.name = "EmptyExportPromptError"
+  }
+}
+
 /** Thrown when a Friction's text is empty or whitespace-only. */
 export class EmptyFrictionTextError extends Error {
   constructor() {

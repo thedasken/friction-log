@@ -19,6 +19,7 @@ export function isAllowedIdentity(email: string | null | undefined): boolean {
 
 export {
   DuplicateProjectNameError,
+  EmptyExportPromptError,
   EmptyFrictionTextError,
   EmptyProjectNameError,
   FrictionNotFoundError,
@@ -33,6 +34,7 @@ export {
 export type { Project, ProjectSummary } from "./projects"
 export { buildExport } from "./export"
 export type { FrictionExport } from "./export"
+export { getExportPrompt, setExportPrompt } from "./settings"
 export {
   captureFriction,
   deleteFriction,

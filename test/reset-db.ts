@@ -3,8 +3,8 @@ import pg from "pg"
 import { withExplicitSsl } from "../lib/db/connection-string.ts"
 
 /**
- * Empties the tables Seam 1 tests write to. Safe: `test/setup.ts` points
- * `DATABASE_URL` at the run's ephemeral Neon branch, never at a real database.
+ * Restores writable tables to their initial state for Seam 1 tests.
+ * Safe: `test/setup.ts` points `DATABASE_URL` at the run's ephemeral Neon branch.
  * Add each new table here.
  */
 export async function resetDatabase(): Promise<void> {
@@ -15,6 +15,9 @@ export async function resetDatabase(): Promise<void> {
   try {
     await client.query("delete from friction")
     await client.query("delete from project")
+    await client.query(
+      "update settings set export_prompt = null where singleton"
+    )
   } finally {
     await client.end()
   }
