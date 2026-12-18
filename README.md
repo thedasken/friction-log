@@ -56,5 +56,4 @@ Relevés lors de l'implémentation et de la revue du ticket #4.
 - **Le matcher de `proxy.ts` protège aussi le manifeste et les icônes PWA.** À ouvrir au ticket #14.
 - **Les comptes refusés restent dans `neon_auth.user`.** Leur session est supprimée, mais pas la ligne utilisateur / compte.
 - **`pnpm db:migrate` n'est branché sur aucun build ni déploiement.** À décider au ticket #15 (Vercel).
-- **Déconnexion depuis le header**, pas encore depuis les réglages (story 5, ticket #12).
 - **`ALLOWED_EMAIL`** doit aussi être défini dans Vercel (ticket #15), et l'URL de production ajoutée aux domaines de confiance Neon Auth (`neon neon-auth domain add`).

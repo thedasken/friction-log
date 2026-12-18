@@ -1,11 +1,10 @@
 import Link from "next/link"
 
-import { signOut } from "@/app/actions/auth"
 import { CaptureComposer } from "@/app/capture-composer"
 import { ExportActions } from "@/app/export-actions"
 import { FeedFilters, isFiltered, parseFilters } from "@/app/feed-filters"
 import { FrictionFeed } from "@/app/friction-feed"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { requireOwner } from "@/lib/auth/owner"
 import { listFrictions, listProjects } from "@/lib/friction-log"
 
@@ -38,11 +37,12 @@ export default async function HomePage({
           >
             Projets
           </Link>
-          <form action={signOut}>
-            <Button type="submit" variant="ghost" size="sm">
-              Se déconnecter
-            </Button>
-          </form>
+          <Link
+            href="/settings"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Réglages
+          </Link>
         </div>
       </header>
       <main className="flex flex-1 flex-col pb-40 md:pb-0">
